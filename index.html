@@ -1,0 +1,556 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Rekod Kursus KIP2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root{
+    --bg:#0f172a; --card:#111827; --muted:#94a3b8; --text:#e5e7eb; --accent:#22d3ee; --accent2:#a78bfa; --ok:#10b981; --warn:#f59e0b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:linear-gradient(160deg,#0b1022,#0f172a 40%,#0b132b);color:var(--text)}
+  header{position:sticky;top:0;backdrop-filter:blur(8px);background:rgba(15,23,42,.6);border-bottom:1px solid rgba(255,255,255,.06);z-index:10}
+  .container{max-width:1100px;margin:auto;padding:16px}
+  .brand{display:flex;align-items:center;gap:12px;padding:12px 0}
+  .logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 24px rgba(34,211,238,.35)}
+  h1{font-size:20px;margin:0}
+  nav{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
+  .tab{padding:10px 14px;border:1px solid rgba(255,255,255,.08);border-radius:12px;color:var(--text);background:#0b1222;cursor:pointer}
+  .tab.active{border-color:rgba(34,211,238,.6);box-shadow:0 0 0 2px rgba(34,211,238,.15) inset}
+  .grid{display:grid;gap:16px}
+  @media(min-width:900px){.grid.cols-2{grid-template-columns:1.2fr .8fr}}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .card h2{margin:0 0 12px;font-size:16px;letter-spacing:.3px}
+  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
+  select,input[type=text],input[type=date],input[type=file]{width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0a1120;color:var(--text);outline:none}
+  input::placeholder{color:#6b7280}
+  .row{display:grid;gap:12px}
+  @media(min-width:700px){.row.cols-2{grid-template-columns:1fr 1fr}.row.cols-3{grid-template-columns:1fr 1fr 1fr}}
+  .btn{appearance:none;border:0;border-radius:12px;padding:10px 14px;font-weight:600;cursor:pointer}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0b1022}
+  .btn.ghost{background:#0a1120;color:var(--text);border:1px solid rgba(255,255,255,.1)}
+  .btn.warn{background:linear-gradient(135deg,#f59e0b,#f97316);color:#1f1300}
+  .btn.danger{background:linear-gradient(135deg,#ef4444,#f43f5e);color:#2a0a0e}
+  .hint{font-size:12px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:10px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);text-align:left}
+  .kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media(min-width:700px){.kpi{grid-template-columns:repeat(4,1fr)}}
+  .kpi .tile{padding:14px;border-radius:16px;background:#0a1120;border:1px solid rgba(255,255,255,.08)}
+  .kpi .val{font-size:22px;font-weight:700}
+  .muted{color:var(--muted)}
+  .right{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+  .pill{padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:#0a1120;font-size:12px}
+  .file-name{font-size:12px;color:var(--muted);margin-top:6px;word-break:break-all}
+  .footer{opacity:.7;font-size:12px;text-align:center;margin:20px 0}
+  .search{padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0a1120;color:var(--text);width:100%}
+  .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);margin:10px 0}
+  @media print{
+    header, nav, .no-print{display:none !important}
+    body{background:white;color:black}
+    .card{border:1px solid #ddd;box-shadow:none}
+    .print-header{display:block !important}
+  }
+  .print-header{display:none;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <h1>Rekod Kursus KIP2</h1>
+        <div class="muted" style="font-size:12px">Borang + Dashboard + Laporan (simpan dalam pelayar)</div>
+      </div>
+    </div>
+    <nav>
+      <button class="tab active" data-tab="dashboard">Dashboard</button>
+      <button class="tab" data-tab="borang">Borang Rekod</button>
+      <button class="tab" data-tab="senarai">Senarai Rekod</button>
+      <button class="tab" data-tab="laporan">Laporan Individu</button>
+      <button class="tab" data-tab="tetapan">Tetapan & Backup</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <!-- DASHBOARD -->
+  <section id="tab-dashboard" class="tabpage">
+    <div class="grid cols-2">
+      <div class="card">
+        <h2>Ringkasan</h2>
+        <div class="kpi" id="kpi"></div>
+        <div class="divider"></div>
+        <canvas id="chartByCat" height="140"></canvas>
+      </div>
+      <div class="card">
+        <h2>Jumlah Jam/Bilangan Aktiviti Mengikut Nama</h2>
+        <canvas id="chartByName" height="180"></canvas>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Rekod Terkini</h2>
+      <div id="recent"></div>
+    </div>
+  </section>
+
+  <!-- BORANG -->
+  <section id="tab-borang" class="tabpage" style="display:none">
+    <div class="card">
+      <h2>Borang Perekodan Kursus</h2>
+      <form id="form">
+        <div class="row cols-2">
+          <div>
+            <label>1) Nama</label>
+            <select id="nama" required>
+              <option value="">Sila Pilih</option>
+            </select>
+          </div>
+          <div>
+            <label>2) Jawatan (automatik)</label>
+            <input type="text" id="jawatan" placeholder="Akan terisi automatik" readonly />
+          </div>
+        </div>
+        <div class="row cols-3">
+          <div>
+            <label>3) Kategori</label>
+            <select id="kategori" required>
+              <option value="">Sila Pilih</option>
+              <option>KURSUS / LATIHAN</option>
+              <option>SESI PEMBELAJARAN</option>
+              <option>PEMBELAJARAN KENDIRI</option>
+            </select>
+          </div>
+          <div>
+            <label>5) Anjuran</label>
+            <select id="anjuran" required>
+              <option value="">Sila Pilih</option>
+              <option>KPM</option>
+              <option>JPNJ</option>
+              <option>PPD</option>
+              <option>LAIN-LAIN</option>
+            </select>
+          </div>
+          <div>
+            <label>9) Muat naik dokumen (PDF/Gambar) – tidak wajib</label>
+            <input type="file" id="lampiran" accept="application/pdf,image/*" />
+            <div class="file-name" id="lampiranName"></div>
+          </div>
+        </div>
+        <label>4) Nama Aktiviti</label>
+        <input type="text" id="aktiviti" placeholder="Contoh: Kursus Pengurusan Fail" required />
+        <label>6) Lokasi</label>
+        <input type="text" id="lokasi" placeholder="Contoh: PPD Pontian" required />
+        <div class="row cols-3">
+          <div>
+            <label>7) Tarikh Mula</label>
+            <input type="date" id="tarikhMula" required />
+          </div>
+          <div>
+            <label>8) Tarikh Tamat</label>
+            <input type="date" id="tarikhTamat" required />
+          </div>
+          <div>
+            <label>Anggaran Jam (jika ada)</label>
+            <input type="text" id="jam" placeholder="Contoh: 6" />
+          </div>
+        </div>
+        <div class="right" style="margin-top:12px">
+          <button type="reset" class="btn ghost">Kosongkan</button>
+          <button type="submit" class="btn primary">Simpan Rekod</button>
+        </div>
+        <div class="hint">Nota: Data disimpan dalam pelayar (localStorage). Untuk berkongsi dengan orang lain, guna Eksport/Import di tab Tetapan.</div>
+      </form>
+    </div>
+  </section>
+
+  <!-- SENARAI -->
+  <section id="tab-senarai" class="tabpage" style="display:none">
+    <div class="card">
+      <div class="right" style="justify-content:space-between;align-items:end">
+        <h2>Senarai Rekod</h2>
+        <input class="search" id="search" placeholder="Cari nama, aktiviti, lokasi..." />
+      </div>
+      <div style="overflow:auto">
+        <table id="table">
+          <thead>
+            <tr>
+              <th>Tarikh</th>
+              <th>Nama</th>
+              <th>Jawatan</th>
+              <th>Kategori</th>
+              <th>Aktiviti</th>
+              <th>Anjuran</th>
+              <th>Lokasi</th>
+              <th>Jam</th>
+              <th>Lampiran</th>
+              <th class="no-print">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAPORAN -->
+  <section id="tab-laporan" class="tabpage" style="display:none">
+    <div class="card no-print">
+      <h2>Laporan Individu Mengikut Bulan & Tahun</h2>
+      <div class="row cols-3">
+        <div>
+          <label>Nama</label>
+          <select id="repNama"></select>
+        </div>
+        <div>
+          <label>Bulan</label>
+          <select id="repBulan"></select>
+        </div>
+        <div>
+          <label>Tahun</label>
+          <select id="repTahun"></select>
+        </div>
+      </div>
+      <div class="right" style="margin-top:8px">
+        <button class="btn ghost" id="btnTapis">Tapis</button>
+        <button class="btn primary" id="btnCetak">Cetak / Simpan PDF</button>
+      </div>
+      <div class="hint">Tip: Untuk simpan sebagai PDF, pilih “Save as PDF” dalam dialog cetak.</div>
+    </div>
+
+    <div class="card" id="printArea">
+      <div class="print-header">
+        <h2 style="margin:0">Laporan Rekod Kursus KIP2</h2>
+        <div class="muted" id="printMeta"></div>
+        <div class="divider"></div>
+      </div>
+      <div id="reportHeader" class="muted"></div>
+      <div class="divider"></div>
+      <div id="reportTableWrap"></div>
+      <div class="divider"></div>
+      <div id="reportSummary" class="muted"></div>
+    </div>
+  </section>
+
+  <!-- TETAPAN -->
+  <section id="tab-tetapan" class="tabpage" style="display:none">
+    <div class="grid cols-2">
+      <div class="card">
+        <h2>Backup & Kongsi Data</h2>
+        <p class="muted">Eksport semua rekod ke fail JSON (boleh dihantar kepada rakan). Mereka boleh Import di peranti mereka.</p>
+        <div class="right" style="justify-content:flex-start">
+          <button class="btn primary" id="btnEksport">Eksport JSON</button>
+          <label class="btn ghost" style="cursor:pointer">
+            Import JSON <input type="file" id="importFile" accept="application/json" style="display:none" />
+          </label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Padam Data</h2>
+        <p class="muted">Kosongkan semua rekod yang disimpan dalam pelayar ini (tidak boleh undur).</p>
+        <button class="btn danger" id="btnPadamSemua">Padam Semua Rekod</button>
+      </div>
+    </div>
+    <div class="footer">Dibina untuk kegunaan dalaman KIP2. Data disimpan secara tempatan dalam pelayar.</div>
+  </section>
+</main>
+
+<script>
+/*** Data asas: nama ↔ jawatan ***/
+const STAFF = [
+  { nama:"INTAN ELLIANA BINTI ROSLI", jawatan:"PENOLONG JURUTERA JA5 (COS)" },
+  { nama:"JALALUDDIN BIN MOHD TAHIR", jawatan:"PENOLONG PEGAWAI TADBIR N5(KUP)" },
+  { nama:"JUNAIDAH BINTI MOHD. SHARIF", jawatan:"PENOLONG AKAUNTAN W5(KUP)" },
+  { nama:"MUHAMMAD ADIAMMARUL BIN MOHD NADZIR", jawatan:"PENOLONG JURUTERA JA5 (COS)" },
+  { nama:"MUHAMMAD SYUKRI BIN ABDUL SAMAD", jawatan:"PENOLONG JURUTERA JA5" },
+  { nama:"NORSUZIYANTI BINTI AHMAD", jawatan:"PEMBANTU TADBIR N2" },
+  { nama:"RABIA'TULA'DAWIYAH BINTI BAKRIN", jawatan:"PEMBANTU AKAUNTAN W5(KUP)" },
+  { nama:"RABIATUL ADAWIYAH BINTI MOHD SHADALI", jawatan:"PEMBANTU TADBIR N2 (KUP)" },
+  { nama:"RAHIZAH BINTI MANAP", jawatan:"PENOLONG PEGAWAI TADBIR N6" },
+  { nama:"SITI NUR NABIHAH BINTI MOHAMAD AMIN", jawatan:"PEMBANTU TADBIR KEW W2(KUP)" },
+  { nama:"SITI SHAHREENA BINTI MISRAN", jawatan:"PEMBANTU TADBIR N1" },
+];
+
+/*** Util ***/
+const $ = sel => document.querySelector(sel);
+const $$ = sel => document.querySelectorAll(sel);
+const storeKey = "kip2_records_v1";
+
+function loadRecords(){
+  try{ return JSON.parse(localStorage.getItem(storeKey) || "[]"); }catch{ return []; }
+}
+function saveRecords(data){ localStorage.setItem(storeKey, JSON.stringify(data)); }
+function fmtDate(d){ if(!d) return ""; const x = new Date(d); return x.toLocaleDateString("ms-MY", {year:"numeric", month:"short", day:"2-digit"}); }
+function daysBetween(a,b){
+  const d1 = new Date(a), d2 = new Date(b);
+  if(isNaN(d1) || isNaN(d2)) return 0;
+  const ms = Math.abs(d2-d1); return Math.floor(ms/86400000)+1;
+}
+function fileToBase64(file){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); }); }
+
+/*** Init dropdown nama ***/
+function initNamaSelects(){
+  const sel = $("#nama"); const rep = $("#repNama");
+  sel.innerHTML = '<option value="">Sila Pilih</option>';
+  rep.innerHTML = '<option value="">Semua</option>';
+  STAFF.forEach(s=>{
+    const o1 = document.createElement("option"); o1.value=s.nama; o1.textContent=s.nama; sel.appendChild(o1);
+    const o2 = document.createElement("option"); o2.value=s.nama; o2.textContent=s.nama; rep.appendChild(o2);
+  });
+}
+
+/*** Jawatan auto ***/
+$("#nama").addEventListener("change", e=>{
+  const f = STAFF.find(s=>s.nama===e.target.value);
+  $("#jawatan").value = f? f.jawatan : "";
+});
+
+/*** Tabs ***/
+$$(".tab").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    $$(".tab").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    const id = "tab-"+btn.dataset.tab;
+    $$(".tabpage").forEach(p=>p.style.display="none");
+    $("#"+id).style.display="block";
+    if(btn.dataset.tab==="dashboard") renderDashboard();
+    if(btn.dataset.tab==="senarai") renderTable();
+    if(btn.dataset.tab==="laporan") initReportFilters();
+  });
+});
+
+/*** Simpan rekod ***/
+$("#lampiran").addEventListener("change", e=>{
+  $("#lampiranName").textContent = e.target.files?.[0]?.name || "";
+});
+
+$("#form").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  const rec = {
+    id: crypto.randomUUID(),
+    nama: $("#nama").value.trim(),
+    jawatan: $("#jawatan").value.trim(),
+    kategori: $("#kategori").value,
+    aktiviti: $("#aktiviti").value.trim(),
+    anjuran: $("#anjuran").value,
+    lokasi: $("#lokasi").value.trim(),
+    tarikhMula: $("#tarikhMula").value,
+    tarikhTamat: $("#tarikhTamat").value,
+    jam: $("#jam").value.trim(),
+    lampiranName: $("#lampiran").files?.[0]?.name || "",
+    lampiranData: $("#lampiran").files?.[0] ? await fileToBase64($("#lampiran").files[0]) : "",
+    createdAt: new Date().toISOString()
+  };
+  if(!rec.nama || !rec.kategori || !rec.aktiviti || !rec.anjuran || !rec.lokasi || !rec.tarikhMula || !rec.tarikhTamat){
+    alert("Lengkapkan semua medan wajib."); return;
+  }
+  if(new Date(rec.tarikhTamat) < new Date(rec.tarikhMula)){
+    alert("Tarikh Tamat tidak boleh lebih awal daripada Tarikh Mula."); return;
+  }
+  const data = loadRecords(); data.push(rec); saveRecords(data);
+  e.target.reset(); $("#jawatan").value=""; $("#lampiranName").textContent="";
+  alert("Rekod disimpan.");
+  document.querySelector('[data-tab="senarai"]').click();
+});
+
+/*** Senarai & carian ***/
+function renderTable(){
+  const q = $("#search").value?.toLowerCase() || "";
+  const data = loadRecords().sort((a,b)=> new Date(b.tarikhMula)-new Date(a.tarikhMula));
+  const tbody = $("#table tbody"); tbody.innerHTML="";
+  data.filter(r=>{
+    const s = `${r.nama} ${r.jawatan} ${r.kategori} ${r.aktiviti} ${r.anjuran} ${r.lokasi}`.toLowerCase();
+    return s.includes(q);
+  }).forEach(r=>{
+    const tr = document.createElement("tr");
+    const lamp = r.lampiranData ? `<a href="${r.lampiranData}" download="${r.lampiranName||'lampiran'}">${r.lampiranName||'Lampiran'}</a>` : `<span class="muted">Tiada</span>`;
+    tr.innerHTML = `
+      <td>${fmtDate(r.tarikhMula)} – ${fmtDate(r.tarikhTamat)}<div class="muted">${daysBetween(r.tarikhMula,r.tarikhTamat)} hari</div></td>
+      <td>${r.nama}</td>
+      <td>${r.jawatan}</td>
+      <td><span class="pill">${r.kategori}</span></td>
+      <td>${r.aktiviti}</td>
+      <td>${r.anjuran}</td>
+      <td>${r.lokasi}</td>
+      <td>${r.jam||"-"}</td>
+      <td>${lamp}</td>
+      <td class="no-print">
+        <button class="btn ghost" onclick="editRecord('${r.id}')">Edit</button>
+        <button class="btn danger" onclick="delRecord('${r.id}')">Padam</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+$("#search").addEventListener("input", renderTable);
+function delRecord(id){
+  if(!confirm("Padam rekod ini?")) return;
+  const data = loadRecords().filter(x=>x.id!==id); saveRecords(data); renderTable(); renderDashboard();
+}
+function editRecord(id){
+  const r = loadRecords().find(x=>x.id===id); if(!r) return;
+  document.querySelector('[data-tab="borang"]').click();
+  $("#nama").value = r.nama; $("#nama").dispatchEvent(new Event("change"));
+  $("#kategori").value = r.kategori; $("#aktiviti").value = r.aktiviti; $("#anjuran").value = r.anjuran;
+  $("#lokasi").value = r.lokasi; $("#tarikhMula").value = r.tarikhMula; $("#tarikhTamat").value = r.tarikhTamat;
+  $("#jam").value = r.jam || ""; $("#lampiranName").textContent = r.lampiranName || "";
+  // Hapus rekod lama selepas simpan semula
+  const form = $("#form");
+  const handler = async (e)=>{
+    e.preventDefault();
+    const updated = {
+      ...r,
+      nama: $("#nama").value.trim(),
+      jawatan: $("#jawatan").value.trim(),
+      kategori: $("#kategori").value,
+      aktiviti: $("#aktiviti").value.trim(),
+      anjuran: $("#anjuran").value,
+      lokasi: $("#lokasi").value.trim(),
+      tarikhMula: $("#tarikhMula").value,
+      tarikhTamat: $("#tarikhTamat").value,
+      jam: $("#jam").value.trim(),
+      lampiranName: $("#lampiran").files?.[0]?.name || r.lampiranName || "",
+      lampiranData: $("#lampiran").files?.[0] ? await fileToBase64($("#lampiran").files[0]) : r.lampiranData || "",
+    };
+    const data = loadRecords().map(x=> x.id===id ? updated : x);
+    saveRecords(data);
+    form.removeEventListener("submit", handler);
+    form.reset(); $("#jawatan").value=""; $("#lampiranName").textContent="";
+    alert("Rekod dikemas kini.");
+    document.querySelector('[data-tab="senarai"]').click();
+  };
+  form.addEventListener("submit", handler, {once:true});
+}
+
+/*** Dashboard ***/
+let chartCat, chartName;
+function renderDashboard(){
+  const data = loadRecords();
+  // KPI
+  const total = data.length;
+  const thisYear = new Date().getFullYear();
+  const totalYear = data.filter(r=> new Date(r.tarikhMula).getFullYear()===thisYear).length;
+  const byName = {}; data.forEach(r=>{ byName[r.nama]=(byName[r.nama]||0)+1; });
+  const topName = Object.entries(byName).sort((a,b)=>b[1]-a[1])[0]?.[0] || "-";
+  const kpi = $("#kpi"); kpi.innerHTML = `
+    <div class="tile"><div class="muted">Jumlah Rekod</div><div class="val">${total}</div></div>
+    <div class="tile"><div class="muted">Rekod Tahun ${thisYear}</div><div class="val">${totalYear}</div></div>
+    <div class="tile"><div class="muted">Bil. Nama Terlibat</div><div class="val">${Object.keys(byName).length}</div></div>
+    <div class="tile"><div class="muted">Nama Teratas</div><div class="val" style="font-size:18px">${topName}</div></div>
+  `;
+  // Chart by kategori
+  const cats = ["KURSUS / LATIHAN","SESI PEMBELAJARAN","PEMBELAJARAN KENDIRI"];
+  const catCounts = cats.map(c=> data.filter(r=>r.kategori===c).length );
+  const ctx1 = document.getElementById("chartByCat");
+  if(chartCat) chartCat.destroy();
+  chartCat = new Chart(ctx1, { type:"doughnut", data:{ labels:cats, datasets:[{ data:catCounts }] }, options:{ plugins:{ legend:{ labels:{ color:"#cbd5e1" } } } } });
+  // Chart by nama
+  const names = STAFF.map(s=>s.nama);
+  const nameCounts = names.map(n=> data.filter(r=>r.nama===n).length );
+  const ctx2 = document.getElementById("chartByName");
+  if(chartName) chartName.destroy();
+  chartName = new Chart(ctx2, { type:"bar", data:{ labels:names, datasets:[{ label:"Bil. Aktiviti", data:nameCounts }] },
+    options:{ scales:{ x:{ ticks:{ color:"#9ca3af", maxRotation:90, minRotation:45 } }, y:{ ticks:{ color:"#9ca3af" } } }, plugins:{ legend:{ labels:{ color:"#cbd5e1" } } } } });
+  // Recent
+  const recent = data.sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt)).slice(0,6);
+  $("#recent").innerHTML = recent.length? `
+    <table><thead><tr><th>Tarikh</th><th>Nama</th><th>Aktiviti</th><th>Kategori</th></tr></thead>
+    <tbody>${recent.map(r=>`<tr><td>${fmtDate(r.tarikhMula)} – ${fmtDate(r.tarikhTamat)}</td><td>${r.nama}</td><td>${r.aktiviti}</td><td>${r.kategori}</td></tr>`).join("")}</tbody></table>
+  ` : `<div class="muted">Belum ada rekod.</div>`;
+}
+
+/*** Laporan ***/
+function initReportFilters(){
+  // Bulan & Tahun
+  const bulanSel = $("#repBulan"), tahunSel = $("#repTahun");
+  if(!bulanSel.options.length){
+    const bulan = ["01","02","03","04","05","06","07","08","09","10","11","12"];
+    const namaBulan = ["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"];
+    bulanSel.innerHTML = '<option value="">Semua</option>' + bulan.map((b,i)=>`<option value="${b}">${b} - ${namaBulan[i]}</option>`).join("");
+    const nowY = new Date().getFullYear();
+    const years = Array.from({length:7}, (_,i)=> nowY-3+i);
+    tahunSel.innerHTML = '<option value="">Semua</option>' + years.map(y=>`<option value="${y}">${y}</option>`).join("");
+    tahunSel.value = String(nowY);
+  }
+}
+$("#btnTapis").addEventListener("click", renderReport);
+$("#btnCetak").addEventListener("click", ()=> window.print());
+
+function renderReport(){
+  const nama = $("#repNama").value;
+  const bulan = $("#repBulan").value;
+  const tahun = $("#repTahun").value;
+  let data = loadRecords();
+  if(nama) data = data.filter(r=>r.nama===nama);
+  if(tahun) data = data.filter(r=> new Date(r.tarikhMula).getFullYear()==Number(tahun));
+  if(bulan) data = data.filter(r=> String(new Date(r.tarikhMula).getMonth()+1).padStart(2,"0")===bulan);
+  data = data.sort((a,b)=> new Date(a.tarikhMula)-new Date(b.tarikhMula));
+  const header = `
+    <div><strong>Nama:</strong> ${nama||"Semua"} &nbsp; • &nbsp; <strong>Bulan:</strong> ${bulan||"Semua"} &nbsp; • &nbsp; <strong>Tahun:</strong> ${tahun||"Semua"}</div>
+    <div class="muted">Jumlah rekod: ${data.length}</div>`;
+  $("#reportHeader").innerHTML = header; $("#printMeta").innerHTML = header;
+  const table = `
+    <table>
+      <thead><tr>
+        <th>Tarikh</th><th>Hari</th><th>Kategori</th><th>Aktiviti</th><th>Anjuran</th><th>Lokasi</th><th>Jam</th>
+      </tr></thead>
+      <tbody>
+        ${data.map(r=>`
+          <tr>
+            <td>${fmtDate(r.tarikhMula)} – ${fmtDate(r.tarikhTamat)}</td>
+            <td>${daysBetween(r.tarikhMula,r.tarikhTamat)}</td>
+            <td>${r.kategori}</td>
+            <td>${r.aktiviti}</td>
+            <td>${r.anjuran}</td>
+            <td>${r.lokasi}</td>
+            <td>${r.jam||"-"}</td>
+          </tr>`).join("")}
+      </tbody>
+    </table>`;
+  $("#reportTableWrap").innerHTML = data.length? table : `<div class="muted">Tiada rekod untuk tapisan ini.</div>`;
+  const totalHari = data.reduce((s,r)=> s+daysBetween(r.tarikhMula,r.tarikhTamat), 0);
+  const totalJam = data.reduce((s,r)=> s + (parseFloat(r.jam)||0), 0);
+  $("#reportSummary").innerHTML = `<strong>Ringkasan:</strong> ${data.length} aktiviti • ${totalHari} hari • ${totalJam||0} jam`;
+}
+
+/*** Backup ***/
+$("#btnEksport").addEventListener("click", ()=>{
+  const blob = new Blob([JSON.stringify(loadRecords(), null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href=url; a.download="rekod-kursus-kip2.json"; a.click();
+  URL.revokeObjectURL(url);
+});
+$("#importFile").addEventListener("change", async (e)=>{
+  const f = e.target.files?.[0]; if(!f) return;
+  const text = await f.text();
+  try{
+    const incoming = JSON.parse(text);
+    if(!Array.isArray(incoming)) throw new Error("Format tidak sah");
+    const curr = loadRecords();
+    // Gabungkan, elak duplikasi ikut id
+    const map = new Map(curr.map(x=>[x.id,x]));
+    incoming.forEach(x=>{ if(x && x.id) map.set(x.id, x); });
+    saveRecords(Array.from(map.values()));
+    alert("Import berjaya.");
+    renderDashboard(); renderTable();
+  }catch(err){ alert("Gagal import: "+err.message); }
+  e.target.value = "";
+});
+$("#btnPadamSemua").addEventListener("click", ()=>{
+  if(confirm("Padam SEMUA rekod dalam pelayar ini?")){
+    localStorage.removeItem(storeKey); renderDashboard(); renderTable();
+  }
+});
+
+/*** Init ***/
+initNamaSelects(); renderDashboard();
+</script>
+</body>
+</html>
